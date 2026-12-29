@@ -1,14 +1,15 @@
 name: Review signal
 on:
   pull_request_review:
-    types: [submitted]
+    types: [submitted, dismissed]
   pull_request:
-    types: [unlabeled, ready_for_review]
+    types: [labeled, unlabeled, ready_for_review, converted_to_draft]
 
 permissions: {}
 
 jobs:
   notify:
+    name: Refresh Queue
     if: github.event_name == 'pull_request' || github.event.review.state == 'approved'
     runs-on: ubuntu-24.04
     timeout-minutes: 2

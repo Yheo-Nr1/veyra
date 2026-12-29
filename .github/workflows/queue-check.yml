@@ -3,7 +3,10 @@ on:
   pull_request:
     paths:
       - .github/merge_queue.py
+      - .github/tide.py
+      - .github/workflows/tide.yml
       - .github/workflows/merge.yml
+      - .github/workflows/test.yml
       - .github/workflows/queue-check.yml
 permissions:
   contents: read
@@ -12,6 +15,7 @@ permissions:
   statuses: read
 jobs:
   dry-run:
+    name: Queue Preview
     if: github.repository == 'moitrasayan007/veyra'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -19,9 +23,13 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-          sparse-checkout: .github/merge_queue.py
+          sparse-checkout: |
+            .github/merge_queue.py
+            .github/tide.py
           sparse-checkout-cone-mode: false
       - name: Verify API access with read-only permissions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I .github/merge_queue.py
+        run: |
+          python3 -I .github/merge_queue.py
+          python3 -I .github/tide.py
